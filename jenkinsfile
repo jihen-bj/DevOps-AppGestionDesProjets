@@ -5,7 +5,7 @@ pipeline {
         BACKEND_IMAGE_NAME = 'backend-app'
         FRONTEND_IMAGE_NAME = 'frontend-app'
         IMAGE_TAG = 'latest'
-        DOCKER_NAMESPACE = 'jihen_bejanui'
+        DOCKER_NAMESPACE = 'bjaouijihen'
         DOCKER_CREDENTIALS_ID = 'dockerhub-creds'
         DOCKER_NETWORK = 'app-network'
         MYSQL_CONTAINER = 'mysql'
