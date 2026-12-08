@@ -28,11 +28,10 @@ pipeline {
             }
         }
 
-        stage('Build & Test Frontend (Angular)') {
+        stage('Build Frontend (Angular)') {
             steps {
                 dir('frontend') {
-                    sh 'npm ci'
-                    sh 'npm run build'
+                    sh 'docker build --target build -t ${FRONTEND_IMAGE_NAME}:build .'
                 }
             }
         }
