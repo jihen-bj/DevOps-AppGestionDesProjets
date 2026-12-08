@@ -1,0 +1,115 @@
+pipeline {
+    agent any
+
+    environment {
+        BACKEND_IMAGE_NAME = 'backend-app'
+        FRONTEND_IMAGE_NAME = 'frontend-app'
+        IMAGE_TAG = 'latest'
+        DOCKER_NAMESPACE = 'jihen_bejanui'
+        DOCKER_CREDENTIALS_ID = 'dockerhub-creds'
+        DOCKER_NETWORK = 'app-network'
+        MYSQL_CONTAINER = 'mysql'
+        BACKEND_CONTAINER = 'backend-app'
+        FRONTEND_CONTAINER = 'frontend-app'
+    }
+
+    stages {
+        stage('Checkout SCM') {
+            steps {
+                checkout scm
+            }
+        }
+
+        stage('Build & Test Backend (Maven)') {
+            steps {
+                dir('backend') {
+                    sh 'mvn clean test'
+                }
+            }
+        }
+
+        stage('Build & Test Frontend (Angular)') {
+            steps {
+                dir('frontend') {
+                    sh 'npm ci'
+                    sh 'npm run build'
+                }
+            }
+        }
+
+        stage('Docker Build') {
+            steps {
+                dir('backend') {
+                    sh "docker build -t ${BACKEND_IMAGE_NAME}:${IMAGE_TAG} -t ${DOCKER_NAMESPACE}/${BACKEND_IMAGE_NAME}:${IMAGE_TAG} ."
+                }
+                dir('frontend') {
+                    sh "docker build -t ${FRONTEND_IMAGE_NAME}:${IMAGE_TAG} -t ${DOCKER_NAMESPACE}/${FRONTEND_IMAGE_NAME}:${IMAGE_TAG} ."
+                }
+            }
+        }
+
+        stage('Docker Push') {
+            steps {
+                withCredentials([usernamePassword(credentialsId: "${DOCKER_CREDENTIALS_ID}", usernameVariable: 'DOCKER_USER', passwordVariable: 'DOCKER_PASS')]) {
+                    sh '''
+                        echo "$DOCKER_PASS" | docker login -u "$DOCKER_USER" --password-stdin
+                        docker push "${DOCKER_NAMESPACE}/${BACKEND_IMAGE_NAME}:${IMAGE_TAG}"
+                        docker push "${DOCKER_NAMESPACE}/${FRONTEND_IMAGE_NAME}:${IMAGE_TAG}"
+                    '''
+                }
+            }
+        }
+
+        stage('Deploiement MySQL') {
+            steps {
+                sh '''
+                    docker network create "${DOCKER_NETWORK}" || true
+                    if ! docker ps -a --format '{{.Names}}' | grep -q "^${MYSQL_CONTAINER}$"; then
+                        docker run -d --name "${MYSQL_CONTAINER}" \
+                            --network "${DOCKER_NETWORK}" \
+                            -e MYSQL_ROOT_PASSWORD=root \
+                            -e MYSQL_DATABASE=test_db \
+                            -p 3306:3306 \
+                            mysql:8.0
+                    else
+                        docker start "${MYSQL_CONTAINER}" || true
+                    fi
+                '''
+            }
+        }
+
+        stage('Deploiement Backend') {
+            steps {
+                sh '''
+                    docker pull "${DOCKER_NAMESPACE}/${BACKEND_IMAGE_NAME}:${IMAGE_TAG}"
+                    docker stop "${BACKEND_CONTAINER}" || true
+                    docker rm "${BACKEND_CONTAINER}" || true
+                    docker run -d --name "${BACKEND_CONTAINER}" \
+                        --network "${DOCKER_NETWORK}" \
+                        -e SPRING_DATASOURCE_URL="jdbc:mysql://mysql:3306/test_db?createDatabaseIfNotExist=true&useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC" \
+                        -e SPRING_DATASOURCE_USERNAME=root \
+                        -e SPRING_DATASOURCE_PASSWORD=root \
+                        -p 8080:8080 \
+                        "${DOCKER_NAMESPACE}/${BACKEND_IMAGE_NAME}:${IMAGE_TAG}"
+                    sleep 5
+                    docker logs "${BACKEND_CONTAINER}"
+                '''
+            }
+        }
+
+        stage('Deploiement Frontend') {
+            steps {
+                sh '''
+                    docker pull "${DOCKER_NAMESPACE}/${FRONTEND_IMAGE_NAME}:${IMAGE_TAG}"
+                    docker stop "${FRONTEND_CONTAINER}" || true
+                    docker rm "${FRONTEND_CONTAINER}" || true
+                    docker run -d --name "${FRONTEND_CONTAINER}" \
+                        --network "${DOCKER_NETWORK}" \
+                        -p 4200:80 \
+                        "${DOCKER_NAMESPACE}/${FRONTEND_IMAGE_NAME}:${IMAGE_TAG}"
+                    docker ps
+                '''
+            }
+        }
+    }
+}
