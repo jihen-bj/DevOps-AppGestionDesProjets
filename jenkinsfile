@@ -7,6 +7,8 @@ pipeline {
         IMAGE_TAG = 'latest'
         DOCKER_NAMESPACE = 'bjaouijihen'
         DOCKER_CREDENTIALS_ID = 'dockerhub-creds'
+        SONAR_CREDENTIALS_ID = 'sonarqube-token'
+        SONAR_HOST_URL = 'http://localhost:9000'
         DOCKER_NETWORK = 'app-network'
         MYSQL_CONTAINER = 'mysql'
         BACKEND_CONTAINER = 'backend-app'
@@ -24,6 +26,16 @@ pipeline {
             steps {
                 dir('backend') {
                     sh 'mvn clean test'
+                }
+            }
+        }
+
+        stage('SonarQube Analysis') {
+            steps {
+                withCredentials([string(credentialsId: "${SONAR_CREDENTIALS_ID}", variable: 'SONAR_TOKEN')]) {
+                    dir('backend') {
+                        sh 'mvn sonar:sonar -Dsonar.host.url=${SONAR_HOST_URL} -Dsonar.token=${SONAR_TOKEN}'
+                    }
                 }
             }
         }
