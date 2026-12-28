@@ -1,0 +1,17 @@
+# Acces depuis le PC : kubectl port-forward service/backend 8080:8080
+apiVersion: v1
+kind: Service
+metadata:
+  name: backend
+  namespace: gestion-projets
+  labels:
+    app.kubernetes.io/name: backend
+    app.kubernetes.io/part-of: gestion-projets
+spec:
+  type: ClusterIP
+  selector:
+    app.kubernetes.io/name: backend
+  ports:
+    - name: http
+      port: 8080
+      targetPort: http

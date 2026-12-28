@@ -1,0 +1,32 @@
+﻿
+=== Contrôles ===
+minikube   Ready   control-plane   21h   v1.37.0
+
+=== Copie temporaire adaptée ===
+Copie : C:\Users\USER\AppData\Local\Temp\atelier2-20261228204142
+  adapté : EntrepriseController.java
+  adapté : EquipeController.java
+  adapté : ProjetController.java
+  adapté : ProjetDetailleController.java
+  adapté : entreprise.service.ts
+  adapté : equipe.service.ts
+  adapté : projet.service.ts
+  adapté : projet-detaille.service.ts
+  adapté : application.properties (préfixe /api)
+
+=== Construction (plusieurs minutes la première fois) ===
+> docker build -t spring-backend:1.0 C:\Users\USER\AppData\Local\Temp\atelier2-20261228204142\backend
+[OK]    Construction du backend
+> docker build -t angular-frontend:1.0 C:\Users\USER\AppData\Local\Temp\atelier2-20261228204142\frontend
+[OK]    Construction du frontend
+
+=== Chargement dans Minikube ===
+> minikube image load spring-backend:1.0
+[OK]    Chargement de spring-backend:1.0
+> minikube image load angular-frontend:1.0
+[OK]    Chargement de angular-frontend:1.0
+[OK]    spring-backend:1.0 visible dans Minikube 
+[OK]    angular-frontend:1.0 visible dans Minikube 
+
+IMAGES PRETES. Passe à la partie 2 du guide.
+Journal : C:\Users\USER\Desktop\DevOps-AppGestionDesProjets\soutenance\preuves\atelier2-images-20261228-204142.txt

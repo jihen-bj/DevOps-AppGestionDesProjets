@@ -1,0 +1,54 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: frontend
+  namespace: gestion-projets
+  labels:
+    app.kubernetes.io/name: frontend
+    app.kubernetes.io/part-of: gestion-projets
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: frontend
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: frontend
+        app.kubernetes.io/part-of: gestion-projets
+    spec:
+      restartPolicy: Always
+      enableServiceLinks: false
+      automountServiceAccountToken: false
+      containers:
+        - name: frontend
+          image: bjaouijihen/frontend-app:latest
+          # Utilise l'image presente dans Minikube, sinon la telecharge depuis Docker Hub.
+          imagePullPolicy: IfNotPresent
+          ports:
+            - name: http
+              containerPort: 80
+          resources:
+            requests:
+              cpu: 50m
+              memory: 64Mi
+            limits:
+              cpu: 250m
+              memory: 128Mi
+          # Nginx sert index.html sur "/". Ces sondes ne verifient pas l'API.
+          readinessProbe:
+            httpGet:
+              path: /
+              port: http
+            initialDelaySeconds: 2
+            periodSeconds: 10
+            timeoutSeconds: 3
+            failureThreshold: 3
+          livenessProbe:
+            httpGet:
+              path: /
+              port: http
+            initialDelaySeconds: 10
+            periodSeconds: 20
+            timeoutSeconds: 3
+            failureThreshold: 3

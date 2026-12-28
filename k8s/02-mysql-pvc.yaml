@@ -1,0 +1,17 @@
+# Demande de stockage persistant pour MySQL.
+# Sans storageClassName, le cluster utilise sa StorageClass par defaut.
+# Minikube ("standard") cree alors le PersistentVolume automatiquement.
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: mysql-pvc
+  namespace: gestion-projets
+  labels:
+    app.kubernetes.io/name: mysql
+    app.kubernetes.io/part-of: gestion-projets
+spec:
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests:
+      storage: 1Gi

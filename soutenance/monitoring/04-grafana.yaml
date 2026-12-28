@@ -1,0 +1,303 @@
+# Tableau de bord installé automatiquement. Connexion initiale : admin / admin, à changer.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: grafana-config
+  namespace: monitoring
+data:
+  source.yaml: |
+    apiVersion: 1
+    datasources:
+      - name: Prometheus
+        uid: prometheus
+        type: prometheus
+        access: proxy
+        url: http://prometheus:9090
+        isDefault: true
+  tableaux.yaml: |
+    apiVersion: 1
+    providers:
+      - name: devops
+        type: file
+        options:
+          path: /var/lib/grafana/tableaux
+  gestion-projets.json: |
+    {
+     "uid": "gestion-projets",
+     "title": "Gestion des projets - Kubernetes",
+     "timezone": "browser",
+     "schemaVersion": 39,
+     "version": 1,
+     "refresh": "10s",
+     "time": {
+      "from": "now-30m",
+      "to": "now"
+     },
+     "tags": [
+      "devops"
+     ],
+     "panels": [
+      {
+       "id": 1,
+       "type": "stat",
+       "title": "Disponibilité des composants",
+       "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+       },
+       "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 24,
+        "h": 5
+       },
+       "targets": [
+        {
+         "refId": "A",
+         "datasource": {
+          "type": "prometheus",
+          "uid": "prometheus"
+         },
+         "expr": "probe_success",
+         "legendFormat": "{{composant}}"
+        }
+       ],
+       "fieldConfig": {
+        "defaults": {
+         "unit": "none",
+         "mappings": [
+          {
+           "type": "value",
+           "options": {
+            "0": {
+             "text": "EN PANNE",
+             "color": "red"
+            },
+            "1": {
+             "text": "EN LIGNE",
+             "color": "green"
+            }
+           }
+          }
+         ],
+         "thresholds": {
+          "mode": "absolute",
+          "steps": [
+           {
+            "color": "red",
+            "value": null
+           },
+           {
+            "color": "green",
+            "value": 1
+           }
+          ]
+         }
+        },
+        "overrides": []
+       },
+       "options": {
+        "reduceOptions": {
+         "calcs": [
+          "lastNotNull"
+         ]
+        },
+        "colorMode": "background",
+        "textMode": "value_and_name"
+       }
+      },
+      {
+       "id": 2,
+       "type": "timeseries",
+       "title": "Temps de réponse",
+       "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+       },
+       "gridPos": {
+        "x": 0,
+        "y": 5,
+        "w": 12,
+        "h": 8
+       },
+       "targets": [
+        {
+         "refId": "A",
+         "datasource": {
+          "type": "prometheus",
+          "uid": "prometheus"
+         },
+         "expr": "probe_duration_seconds",
+         "legendFormat": "{{composant}}"
+        }
+       ],
+       "fieldConfig": {
+        "defaults": {
+         "unit": "s"
+        },
+        "overrides": []
+       }
+      },
+      {
+       "id": 3,
+       "type": "timeseries",
+       "title": "Disponibilité sur 1 heure",
+       "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+       },
+       "gridPos": {
+        "x": 12,
+        "y": 5,
+        "w": 12,
+        "h": 8
+       },
+       "targets": [
+        {
+         "refId": "A",
+         "datasource": {
+          "type": "prometheus",
+          "uid": "prometheus"
+         },
+         "expr": "avg_over_time(probe_success[1h])",
+         "legendFormat": "{{composant}}"
+        }
+       ],
+       "fieldConfig": {
+        "defaults": {
+         "unit": "percentunit",
+         "min": 0,
+         "max": 1
+        },
+        "overrides": []
+       }
+      },
+      {
+       "id": 4,
+       "type": "timeseries",
+       "title": "Processeur par Pod",
+       "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+       },
+       "gridPos": {
+        "x": 0,
+        "y": 13,
+        "w": 12,
+        "h": 8
+       },
+       "targets": [
+        {
+         "refId": "A",
+         "datasource": {
+          "type": "prometheus",
+          "uid": "prometheus"
+         },
+         "expr": "sum by (pod) (rate(container_cpu_usage_seconds_total{namespace=\"devops\",container!=\"\"}[2m]))",
+         "legendFormat": "{{pod}}"
+        }
+       ],
+       "fieldConfig": {
+        "defaults": {
+         "unit": "short",
+         "min": 0
+        },
+        "overrides": []
+       }
+      },
+      {
+       "id": 5,
+       "type": "timeseries",
+       "title": "Mémoire par Pod",
+       "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+       },
+       "gridPos": {
+        "x": 12,
+        "y": 13,
+        "w": 12,
+        "h": 8
+       },
+       "targets": [
+        {
+         "refId": "A",
+         "datasource": {
+          "type": "prometheus",
+          "uid": "prometheus"
+         },
+         "expr": "sum by (pod) (container_memory_working_set_bytes{namespace=\"devops\",container!=\"\"})",
+         "legendFormat": "{{pod}}"
+        }
+       ],
+       "fieldConfig": {
+        "defaults": {
+         "unit": "bytes",
+         "min": 0
+        },
+        "overrides": []
+       }
+      }
+     ]
+    }
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: grafana
+  namespace: monitoring
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: grafana
+  template:
+    metadata:
+      labels:
+        app: grafana
+    spec:
+      automountServiceAccountToken: false
+      containers:
+        - name: grafana
+          image: grafana/grafana:12.1.1
+          env:
+            - name: GF_ANALYTICS_REPORTING_ENABLED
+              value: "false"
+            - name: GF_ANALYTICS_CHECK_FOR_UPDATES
+              value: "false"
+          ports:
+            - containerPort: 3000
+          readinessProbe:
+            httpGet:
+              path: /api/health
+              port: 3000
+            initialDelaySeconds: 10
+          resources:
+            requests: {cpu: 100m, memory: 128Mi}
+            limits: {cpu: 500m, memory: 512Mi}
+          volumeMounts:
+            - name: config
+              mountPath: /etc/grafana/provisioning/datasources/source.yaml
+              subPath: source.yaml
+            - name: config
+              mountPath: /etc/grafana/provisioning/dashboards/tableaux.yaml
+              subPath: tableaux.yaml
+            - name: config
+              mountPath: /var/lib/grafana/tableaux/gestion-projets.json
+              subPath: gestion-projets.json
+      volumes:
+        - name: config
+          configMap:
+            name: grafana-config
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: grafana
+  namespace: monitoring
+spec:
+  selector:
+    app: grafana
+  ports:
+    - port: 3000
+      targetPort: 3000

@@ -1,0 +1,15 @@
+# Configuration NON sensible. Les mots de passe sont dans le Secret "mysql-secret".
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: app-config
+  namespace: gestion-projets
+  labels:
+    app.kubernetes.io/part-of: gestion-projets
+data:
+  # Base creee par l'image MySQL au premier demarrage (meme nom que dans Docker Compose).
+  MYSQL_DATABASE: "test_db"
+  # "mysql" est le nom DNS du Service defini dans 04-mysql-service.yaml.
+  SPRING_DATASOURCE_URL: "jdbc:mysql://mysql:3306/test_db?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC"
+  # La JVM utilise au maximum 50 % de la memoire autorisee au conteneur.
+  JAVA_TOOL_OPTIONS: "-XX:MaxRAMPercentage=50.0"

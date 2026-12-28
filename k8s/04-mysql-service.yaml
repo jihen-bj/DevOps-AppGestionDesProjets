@@ -1,0 +1,17 @@
+# Nom DNS interne : "mysql" (accessible uniquement dans le cluster).
+apiVersion: v1
+kind: Service
+metadata:
+  name: mysql
+  namespace: gestion-projets
+  labels:
+    app.kubernetes.io/name: mysql
+    app.kubernetes.io/part-of: gestion-projets
+spec:
+  type: ClusterIP
+  selector:
+    app.kubernetes.io/name: mysql
+  ports:
+    - name: mysql
+      port: 3306
+      targetPort: mysql

@@ -1,0 +1,25 @@
+﻿
+=== Tests backend ===
+Copie de travail : C:\Users\USER\AppData\Local\Temp\backend-tests-20261228034651
+java version "21.0.12.1" 2026-08-18 LTS
+[INFO] Building backend 1.0.0
+[WARNING] /C:/Users/USER/AppData/Local/Temp/backend-tests-20261228034651/src/main/java/tn/esprit/backend/entity/Projet.java:[23,26] @Builder will ignore the initializing expression entirely. If you want the initializing expression to serve as default, add @Builder.Default. If it is not supposed to be settable during building, make the field final.
+[WARNING] /C:/Users/USER/AppData/Local/Temp/backend-tests-20261228034651/src/main/java/tn/esprit/backend/entity/Projet.java:[27,34] @Builder will ignore the initializing expression entirely. If you want the initializing expression to serve as default, add @Builder.Default. If it is not supposed to be settable during building, make the field final.
+[WARNING] /C:/Users/USER/AppData/Local/Temp/backend-tests-20261228034651/src/main/java/tn/esprit/backend/entity/Entreprise.java:[25,26] @Builder will ignore the initializing expression entirely. If you want the initializing expression to serve as default, add @Builder.Default. If it is not supposed to be settable during building, make the field final.
+[WARNING] /C:/Users/USER/AppData/Local/Temp/backend-tests-20261228034651/src/main/java/tn/esprit/backend/entity/Equipe.java:[28,26] @Builder will ignore the initializing expression entirely. If you want the initializing expression to serve as default, add @Builder.Default. If it is not supposed to be settable during building, make the field final.
+Mockito is currently self-attaching to enable the inline-mock-maker. This will no longer work in future releases of the JDK. Please add Mockito as an agent to your build as described in Mockito's documentation: https://javadoc.io/doc/org.mockito/mockito-core/latest/org.mockito/org/mockito/Mockito.html#0.3
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 8.322 s -- in tn.esprit.backend.BackendApplicationTests
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.311 s -- in tn.esprit.backend.controller.EntrepriseControllerTest
+[INFO] Tests run: 8, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.174 s -- in tn.esprit.backend.controller.EquipeControllerTest
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.096 s -- in tn.esprit.backend.controller.ProjetControllerTest
+[INFO] Tests run: 7, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.170 s -- in tn.esprit.backend.controller.ProjetDetailleControllerTest
+[INFO] Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.490 s -- in tn.esprit.backend.service.impl.EntrepriseServiceImplTest
+[INFO] Tests run: 9, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.164 s -- in tn.esprit.backend.service.impl.EquipeServiceImplTest
+[INFO] Tests run: 8, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.083 s -- in tn.esprit.backend.service.impl.ProjetDetailleServiceImplTest
+[INFO] Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.021 s -- in tn.esprit.backend.service.impl.ProjetServiceImplTest
+[INFO] Tests run: 55, Failures: 0, Errors: 0, Skipped: 0
+[INFO] BUILD SUCCESS
+[OK]    mvn clean test code 0
+Couverture LINE : 97,8 % (89/91)
+Couverture INSTRUCTION : 98,7 % (389/394)
+Journal : C:\Users\USER\Desktop\DevOps-AppGestionDesProjets\soutenance\preuves\04-tests-backend-20261228-034651.txt

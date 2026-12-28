@@ -1,0 +1,7 @@
+# Espace isole pour toutes les ressources de l'application.
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: gestion-projets
+  labels:
+    app.kubernetes.io/part-of: gestion-projets

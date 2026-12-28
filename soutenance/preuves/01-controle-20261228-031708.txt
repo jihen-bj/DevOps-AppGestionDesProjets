@@ -1,0 +1,22 @@
+﻿
+=== Contrôles (étape demandée : controle) ===
+Date : 2026-12-28 03:17:08
+minikube   Ready   control-plane   4h11m   v1.37.0
+RAM libre : 5.26 Go
+StorageClass par défaut : présente
+Les 9 manifests sont présents (le Secret d'exemple n'est jamais utilisé).
+Port 8080 : libre
+Port 4200 : libre
+
+=== Ressources déjà présentes ===
+> kubectl get namespaces
+NAME              STATUS   AGE
+default           Active   4h11m
+kube-node-lease   Active   4h11m
+kube-public       Active   4h11m
+kube-system       Active   4h11m
+> kubectl get pods,services,pvc -n gestion-projets
+No resources found in gestion-projets namespace.
+
+CONTROLE REUSSI. Rien n'a été créé.
+Journal : C:\Users\USER\Desktop\DevOps-AppGestionDesProjets\soutenance\preuves\01-controle-20261228-031708.txt

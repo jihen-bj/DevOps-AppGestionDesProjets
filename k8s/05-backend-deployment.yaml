@@ -1,0 +1,101 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: backend
+  namespace: gestion-projets
+  labels:
+    app.kubernetes.io/name: backend
+    app.kubernetes.io/part-of: gestion-projets
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: backend
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: backend
+        app.kubernetes.io/part-of: gestion-projets
+    spec:
+      restartPolicy: Always
+      enableServiceLinks: false
+      automountServiceAccountToken: false
+      # Equivalent du "depends_on: service_healthy" de Docker Compose.
+      # Reutilise l'image MySQL, deja necessaire au cluster.
+      initContainers:
+        - name: attendre-mysql
+          image: mysql:8.0
+          imagePullPolicy: IfNotPresent
+          command:
+            - sh
+            - -c
+            - |
+              until mysqladmin ping -h mysql --connect-timeout=3 --silent; do
+                echo "MySQL n'est pas encore pret, nouvel essai dans 3 secondes"
+                sleep 3
+              done
+          resources:
+            requests:
+              cpu: 50m
+              memory: 64Mi
+            limits:
+              cpu: 200m
+              memory: 128Mi
+      containers:
+        - name: backend
+          image: bjaouijihen/backend-app:latest
+          # Utilise l'image presente dans Minikube, sinon la telecharge depuis Docker Hub.
+          imagePullPolicy: IfNotPresent
+          ports:
+            - name: http
+              containerPort: 8080
+          # Ces variables remplacent application.properties sans modifier le code.
+          env:
+            - name: SPRING_DATASOURCE_URL
+              valueFrom:
+                configMapKeyRef:
+                  name: app-config
+                  key: SPRING_DATASOURCE_URL
+            - name: SPRING_DATASOURCE_USERNAME
+              valueFrom:
+                secretKeyRef:
+                  name: mysql-secret
+                  key: mysql-user
+            - name: SPRING_DATASOURCE_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: mysql-secret
+                  key: mysql-password
+            - name: JAVA_TOOL_OPTIONS
+              valueFrom:
+                configMapKeyRef:
+                  name: app-config
+                  key: JAVA_TOOL_OPTIONS
+          resources:
+            requests:
+              cpu: 250m
+              memory: 384Mi
+            limits:
+              cpu: "1"
+              memory: 768Mi
+          # Jusqu'a 5 minutes pour demarrer Spring Boot.
+          startupProbe:
+            tcpSocket:
+              port: http
+            periodSeconds: 5
+            failureThreshold: 60
+          # Actuator est absent : cet endpoint existant verifie l'API et MySQL.
+          readinessProbe:
+            httpGet:
+              path: /entreprise/all
+              port: http
+            periodSeconds: 15
+            timeoutSeconds: 5
+            failureThreshold: 3
+          # TCP seulement : une panne MySQL ne doit pas redemarrer le backend.
+          livenessProbe:
+            tcpSocket:
+              port: http
+            periodSeconds: 20
+            timeoutSeconds: 3
+            failureThreshold: 3

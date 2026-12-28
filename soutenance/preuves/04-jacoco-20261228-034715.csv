@@ -1,0 +1,14 @@
+GROUP,PACKAGE,CLASS,INSTRUCTION_MISSED,INSTRUCTION_COVERED,BRANCH_MISSED,BRANCH_COVERED,LINE_MISSED,LINE_COVERED,COMPLEXITY_MISSED,COMPLEXITY_COVERED,METHOD_MISSED,METHOD_COVERED
+backend,tn.esprit.backend.service.impl,ProjetServiceImpl,0,29,0,0,0,6,0,5,0,5
+backend,tn.esprit.backend.service.impl,EquipeServiceImpl,0,86,0,0,0,15,0,8,0,8
+backend,tn.esprit.backend.service.impl,ProjetDetailleServiceImpl,0,59,0,0,0,11,0,7,0,7
+backend,tn.esprit.backend.service.impl,EntrepriseServiceImpl,0,29,0,0,0,6,0,5,0,5
+backend,tn.esprit.backend,BackendApplication,5,3,0,0,2,1,1,1,1,1
+backend,tn.esprit.backend.dto,ProjetDetailleDto,0,18,0,0,0,7,0,1,0,1
+backend,tn.esprit.backend.dto,EntrepriseDto,0,12,0,0,0,5,0,1,0,1
+backend,tn.esprit.backend.dto,EquipeDto,0,12,0,0,0,5,0,1,0,1
+backend,tn.esprit.backend.dto,ProjetDto,0,9,0,0,0,4,0,1,0,1
+backend,tn.esprit.backend.controller,EquipeController,0,43,0,0,0,9,0,8,0,8
+backend,tn.esprit.backend.controller,ProjetController,0,26,0,0,0,6,0,5,0,5
+backend,tn.esprit.backend.controller,ProjetDetailleController,0,37,0,0,0,8,0,7,0,7
+backend,tn.esprit.backend.controller,EntrepriseController,0,26,0,0,0,6,0,5,0,5
