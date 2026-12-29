@@ -1,7 +1,6 @@
-jenkinsfile
 pipeline {
     agent any
- 
+
     environment {
         BACKEND_IMAGE_NAME = 'backend-app'
         FRONTEND_IMAGE_NAME = 'frontend-app'
@@ -15,14 +14,14 @@ pipeline {
         BACKEND_CONTAINER = 'backend-app'
         FRONTEND_CONTAINER = 'frontend-app'
     }
- 
+
     stages {
         stage('Checkout SCM') {
             steps {
                 checkout scm
             }
         }
- 
+
         stage('Build & Test Backend (Maven)') {
             steps {
                 dir('backend') {
@@ -35,7 +34,7 @@ pipeline {
                 }
             }
         }
- 
+
         stage('SonarQube Analysis') {
             steps {
                 withCredentials([string(credentialsId: "${SONAR_CREDENTIALS_ID}", variable: 'SONAR_TOKEN')]) {
@@ -45,7 +44,7 @@ pipeline {
                 }
             }
         }
- 
+
         stage('Build Frontend (Angular)') {
             steps {
                 dir('frontend') {
@@ -53,7 +52,7 @@ pipeline {
                 }
             }
         }
- 
+
         stage('Docker Build') {
             steps {
                 dir('backend') {
@@ -64,7 +63,7 @@ pipeline {
                 }
             }
         }
- 
+
         stage('Docker Push') {
             steps {
                 withCredentials([usernamePassword(credentialsId: "${DOCKER_CREDENTIALS_ID}", usernameVariable: 'DOCKER_USER', passwordVariable: 'DOCKER_PASS')]) {
@@ -76,7 +75,7 @@ pipeline {
                 }
             }
         }
- 
+
         stage('Deploiement MySQL') {
             steps {
                 sh '''
@@ -94,7 +93,7 @@ pipeline {
                 '''
             }
         }
- 
+
         stage('Deploiement Backend') {
             steps {
                 sh '''
@@ -113,7 +112,7 @@ pipeline {
                 '''
             }
         }
- 
+
         stage('Deploiement Frontend') {
             steps {
                 sh '''
